@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUIZZ-CCNA3-FINAL</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f7fb; --card: #ffffff; --card-border: #dbe4ef; --text: #16202e; --text-muted: #5c6b7f;
+  --accent: #1266d6; --accent-glow: rgba(18,102,214,0.08);
+  --correct: #12833f; --correct-bg: rgba(18,131,63,0.10); --correct-border: rgba(18,131,63,0.38);
+  --incorrect: #d92038; --incorrect-bg: rgba(217,32,56,0.08); --incorrect-border: rgba(217,32,56,0.30);
+  --option-hover: #eef3f9; --selected: rgba(18,102,214,0.10); --selected-border: rgba(18,102,214,0.45);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+.header { background: linear-gradient(135deg, #eaf1fb 0%, #f4f7fb 100%); border-bottom: 1px solid var(--card-border); padding: 1.5rem 1rem; text-align: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(20px); }
+.header h1 { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); text-transform: uppercase; }
+.header .subtitle { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; }
+.progress-bar-container { max-width: 400px; margin: 0.7rem auto 0; background: var(--card-border); border-radius: 10px; height: 6px; overflow: hidden; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, #1266d6 0%, #4d9fff 100%); border-radius: 10px; width: 0%; transition: width 0.5s ease; }
+.progress-text { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--text-muted); margin-top: 0.3rem; }
+.container { max-width: 800px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+.question-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.2rem; transition: border-color 0.3s ease, box-shadow 0.3s ease; }
+.question-card.answered-correct { border-color: var(--correct-border); box-shadow: 0 2px 14px rgba(18,131,63,0.12); }
+.question-card.answered-incorrect { border-color: var(--incorrect-border); box-shadow: 0 2px 14px rgba(217,32,56,0.12); }
+.question-number { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+.question-type { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; color: var(--text-muted); background: var(--accent-glow); border: 1px solid var(--selected-border); padding: 0.15rem 0.5rem; border-radius: 20px; margin-left: 0.5rem; }
+.question-text { font-size: 0.95rem; font-weight: 500; margin-bottom: 1rem; color: var(--text); }
+.question-text code { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; background: var(--accent-glow); padding: 0.1rem 0.4rem; border-radius: 4px; color: #0d4f9e; }
+.options { display: flex; flex-direction: column; gap: 0.5rem; }
+.option { display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.7rem 1rem; border: 1px solid var(--card-border); border-radius: 8px; cursor: pointer; transition: all 0.2s ease; font-size: 0.85rem; user-select: none; }
+.option:hover:not(.disabled) { background: var(--option-hover); border-color: var(--selected-border); }
+.option.selected { background: var(--selected); border-color: var(--selected-border); }
+.option.disabled { cursor: default; opacity: 0.6; }
+.option.option-correct { background: var(--correct-bg) !important; border-color: var(--correct-border) !important; opacity: 1 !important; }
+.option.option-incorrect { background: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; opacity: 1 !important; }
+.radio-circle, .check-box { flex-shrink: 0; width: 18px; height: 18px; border: 2px solid var(--card-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all 0.2s; }
+.check-box { border-radius: 4px; }
+.option.selected .radio-circle, .option.selected .check-box { border-color: var(--accent); background: var(--accent); }
+.option.option-correct .radio-circle, .option.option-correct .check-box { border-color: var(--correct); background: var(--correct); }
+.option.option-incorrect .radio-circle, .option.option-incorrect .check-box { border-color: var(--incorrect); background: var(--incorrect); }
+.radio-dot, .check-mark { width: 6px; height: 6px; background: white; border-radius: 50%; display: none; }
+.check-mark { border-radius: 1px; width: 10px; height: 10px; background: none; color: white; font-size: 10px; font-weight: 700; }
+.option.selected .radio-dot, .option.option-correct .radio-dot, .option.option-incorrect .radio-dot { display: block; }
+.option.selected .check-mark, .option.option-correct .check-mark, .option.option-incorrect .check-mark { display: flex; align-items: center; justify-content: center; }
+.feedback { margin-top: 0.8rem; padding: 0.8rem 1rem; border-radius: 8px; font-size: 0.8rem; line-height: 1.5; display: none; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+.feedback.show { display: block; }
+.feedback.correct { background: var(--correct-bg); border: 1px solid var(--correct-border); color: var(--correct); }
+.feedback.incorrect { background: var(--incorrect-bg); border: 1px solid var(--incorrect-border); color: var(--incorrect); }
+.feedback-label { font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.feedback-text { color: var(--text-muted); margin-top: 0.2rem; }
+.confirm-btn { margin-top: 0.8rem; padding: 0.5rem 1.2rem; background: var(--accent); color: white; border: none; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: none; }
+.confirm-btn:hover { background: #0d55b8; transform: translateY(-1px); }
+.confirm-btn.show { display: inline-block; }
+.results-section { display: none; text-align: center; padding: 2.5rem 1.5rem; background: var(--card); border: 2px solid var(--card-border); border-radius: 16px; margin-top: 2rem; animation: fadeIn 0.5s ease; }
+.results-section.show { display: block; }
+.results-title { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 1rem; }
+.results-score-big { font-family: 'JetBrains Mono', monospace; font-size: 4rem; font-weight: 700; line-height: 1; }
+.results-score-big.pass { color: var(--correct); }
+.results-score-big.fail { color: var(--incorrect); }
+.results-fraction { font-family: 'JetBrains Mono', monospace; font-size: 1.2rem; color: var(--text-muted); margin-top: 0.5rem; }
+.results-label { font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; margin-top: 1rem; padding: 0.5rem 2rem; border-radius: 8px; display: inline-block; }
+.results-label.pass { color: var(--correct); background: var(--correct-bg); border: 2px solid var(--correct-border); }
+.results-label.fail { color: var(--incorrect); background: var(--incorrect-bg); border: 2px solid var(--incorrect-border); }
+.results-detail { color: var(--text-muted); font-size: 0.85rem; margin-top: 1rem; }
+.reset-btn { margin-top: 2rem; padding: 0.9rem 2.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: white; background: var(--accent); border: none; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+.reset-btn:hover { background: #0d55b8; transform: translateY(-2px); box-shadow: 0 5px 20px rgba(18,102,214,0.3); }
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(22,32,46,0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 2rem; max-width: 420px; width: 90%; text-align: center; animation: fadeIn 0.3s ease; box-shadow: 0 20px 60px rgba(0,0,0,0.18); }
+.modal-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+.modal h3 { font-family: 'JetBrains Mono', monospace; font-size: 1rem; color: var(--text); margin-bottom: 0.5rem; }
+.modal p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem; line-height: 1.5; }
+.modal-buttons { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+.modal-btn { padding: 0.7rem 1.8rem; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
+.modal-btn.confirm { background: var(--incorrect); color: white; }
+.modal-btn.confirm:hover { background: #b81b30; }
+.modal-btn.cancel { background: var(--card-border); color: var(--text); }
+.modal-btn.cancel:hover { background: #c7d3e2; }
+@media (max-width: 600px) { .header h1 { font-size: 0.9rem; } .header { padding: 1rem 0.8rem; } .question-card { padding: 1.2rem; } .option { padding: 0.6rem 0.8rem; font-size: 0.8rem; } .results-score-big { font-size: 3rem; } .results-label { font-size: 1.3rem; letter-spacing: 0.15em; } .container { padding: 1rem 0.8rem 4rem; } }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>QUIZZ-CCNA3-FINAL</h1>
+  <div class="subtitle">Banco de preguntas ENSA - 50 preguntas</div>
+  <div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="progress-text" id="progressText">0 / 50 respondidas</div>
+</div>
+<div class="container" id="quizContainer"></div>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-icon">&#9888;&#65039;</div>
+    <h3>Reiniciar test</h3>
+    <p>Las respuestas actuales se perderan.<br>&iquest;Estas seguro de reiniciar la pagina?</p>
+    <div class="modal-buttons">
+      <button class="modal-btn confirm" onclick="doReset()">Si, reiniciar pagina</button>
+      <button class="modal-btn cancel" onclick="closeModal()">Mejor no</button>
+    </div>
+  </div>
+</div>
+<script>
+const questions = [{"q": "La palabra clave 'host', cuando hablamos de ACL, ¿cuál es la máscara wildcard que reemplaza?", "opts": ["0.255.255.255", "0.0.0.0", "Anfitrión", "0.0.0.0.0"], "correct": [1], "multi": false, "explain": "La palabra clave 'host' equivale a la máscara wildcard 0.0.0.0 (coincidencia exacta de una IP)."}, {"q": "¿Cuáles son las cuatro técnicas usadas por los ataques de acceso?", "opts": ["Baiting", "Tailgating", "Shoulder surfing", "Ataques de falsificación", "Ghosting", "Ataques de confianza", "Desviaciones de puertos", "Ataques de contraseña"], "correct": [3, 5, 6, 7], "multi": true, "multiCount": 4, "explain": "Ataques de acceso: falsificación (spoofing), confianza, desviación de puertos y contraseña. Baiting/tailgating/shoulder surfing son ingeniería social; 'Ghosting' no existe."}, {"q": "Dentro de las redes jerárquicas, ¿qué tres tipos de capas existen?", "opts": ["Capa interior, exterior y ulterior", "Capas de acceso, distribución y núcleo", "Dispositivos de switches, routers y firewalls", "Parte negra, roja y blanca"], "correct": [1], "multi": false, "explain": "Las redes jerárquicas tienen tres capas: acceso, distribución y núcleo."}, {"q": "¿Cuál es el intervalo de números de las ACL numeradas estándar?", "opts": ["1-100 ó 1400-1999 son ACL estándar", "1-99 ó 1300-1999 son ACL estándar", "1-99 ó 1300-1999 son ACL extendidas", "1-100 ó 1500-1999 son ACL estándar"], "correct": [1], "multi": false, "explain": "ACL estándar numeradas: 1-99 y 1300-1999."}, {"q": "¿Qué tipo de información tiene el estado del vínculo?", "opts": ["Prefijo de red, la longitud del prefijo y el costo", "Prefijo de red, la longitud del prefijo y la métrica", "Prefijo de red, la longitud del prefijo y el costo acumulado", "Prefijo de red y la longitud del prefijo"], "correct": [1], "multi": false, "explain": "El estado del vínculo contiene: prefijo de red, longitud del prefijo y la métrica."}, {"q": "¿Cuáles son las tres condiciones que se dan para que cualquier ACL funcione correctamente?", "opts": ["Después de un \"deny any\" o \"deny any any\", cualquier ACL funcionará sin problema", "Es mejor numerada que nombrada", "Tiene que tener al menos una ACE con \"permit\"", "Se debe aplicar a una interfaz, bien de entrada o de salida", "Es mejor una nombrada que numerada", "Después de un \"deny any\" o \"deny any any\" cualquier ACE carecerá de sentido"], "correct": [2, 3, 5], "multi": true, "multiCount": 3, "explain": "Debe tener al menos una ACE 'permit', aplicarse a una interfaz (in/out) y, tras un 'deny any', las ACE siguientes carecen de sentido."}, {"q": "¿Qué tipo de protocolo es OSPF?", "opts": ["OSPF es un protocolo de routing con clase", "OSPF es un protocolo de routing vector distancia", "OSPF es un protocolo de routing EGP", "OSPF es un protocolo de routing sin clase", "OSPF es un protocolo de routing híbrido"], "correct": [3], "multi": false, "explain": "OSPF es un protocolo de estado de enlace, sin clase (classless)."}, {"q": "¿Cuál es el significado del término PoE?", "opts": ["Pray on Earth, permite que todos los dispositivos se salven de un cortocircuito general", "Power over Ethernet, permite suministrar energía a un dispositivo por el cableado Ethernet existente", "Pero onde estamo, significa que el TTL de un paquete llegue a 0 y se pierda entre saltos", "Peer onto Everyone, significa que un único host comparte hacia todos los nodos"], "correct": [1], "multi": false, "explain": "PoE = Power over Ethernet: suministra energía a un dispositivo por el cableado Ethernet."}, {"q": "¿Cuál es el intervalo de números de las ACL numeradas extendidas?", "opts": ["100-199 ó 1300-1999 son ACL estándar", "101-199 ó 2000-2699 son ACL extendidas", "100-199 ó 1000-1999 son ACL extendidas", "100-199 ó 2000-2699 son ACL extendidas"], "correct": [3], "multi": false, "explain": "ACL extendidas numeradas: 100-199 y 2000-2699."}, {"q": "¿Cuál es el comando de interfaz que se utiliza para deshabilitar el proceso de elección DR/BDR?", "opts": ["Interface point-to-point", "Ip interface broadcast", "Ip ospf network point-to-point", "Ip ospf network point-to-multipoint", "Ip interface point-to-point"], "correct": [2], "multi": false, "explain": "'ip ospf network point-to-point' deshabilita la elección de DR/BDR."}, {"q": "Los mensajes OSPF se utilizan para crear y mantener tres tablas. ¿Cuáles son esas tablas?", "opts": ["Tabla de adyacencia", "Tabla de vecinos", "Tabla de enrutamiento", "Base de datos de reenvío", "Tabla de topología"], "correct": [1, 2, 4], "multi": true, "multiCount": 3, "explain": "Las tres tablas OSPF: vecinos, topología (LSDB) y enrutamiento."}, {"q": "El diseño de topología jerárquica con OSPF multiárea puede ofrecer tres ventajas. ¿Cuáles son?", "opts": ["Sobrecarga de actualizaciones de estado de enlace reducida", "Tablas de enrutamiento más pequeñas", "Tablas de enrutamiento más grandes", "Menor frecuencia de cálculo FPS", "Menor frecuencia de cálculo de SPF"], "correct": [0, 1, 4], "multi": true, "multiCount": 3, "explain": "OSPF multiárea: menor sobrecarga de LSA, tablas de enrutamiento más pequeñas y menor frecuencia de cálculos SPF."}, {"q": "¿Cuál es el comando que se utiliza en el protocolo NAT ESTÁTICO?", "opts": ["Ip nat inside source list x pool nombre overload", "Ip nat inside source list x interface interfaz overload", "Ip nat inside source static a.b.c.d a.b.c.d", "Ip nat pool nombre a.b.c.d a.b.c.d netmask a.b.c.d"], "correct": [2], "multi": false, "explain": "NAT estático: 'ip nat inside source static <local> <global>'."}, {"q": "¿Cuál es el valor de Dead Interval si el Hello es de 25?", "opts": ["100 min", "1 min y 40 seg", "100 seg", "60 min y 40 seg", "125 seg"], "correct": [2], "multi": false, "explain": "Dead interval = 4 x Hello = 4 x 25 = 100 seg."}, {"q": "En una pequeña oficina, ¿qué ventaja principal ofrece usar un switch gestionado frente a uno no gestionado?", "opts": ["Aumenta únicamente la velocidad física de los cables de red", "Evita que se necesiten routers para la conexión a internet", "Elimina por completo la necesidad de usar direcciones IP", "Permite configurar VLANs y controlar el tráfico entre puertos"], "correct": [3], "multi": false, "explain": "Un switch gestionado permite configurar VLANs y controlar el tráfico entre puertos."}, {"q": "¿Cuál es la norma que rige el planteamiento de las ACL estándar?", "opts": ["Ropa blanca, puedes utilizar cualquier temperatura", "Se basan en origen y destino aplicándose lo más cerca del destino", "Se basan en origen y destino aplicándose lo más cerca del origen", "Se basan en origen y se aplican lo más cerca del destino"], "correct": [3], "multi": false, "explain": "ACL estándar: filtran solo por origen y se aplican lo más cerca del destino."}, {"q": "¿Cuál es el comando que se ejecuta en la configuración del router OSPF para establecer un ancho de banda de referencia?", "opts": ["Ip ospf auto-cost reference-bandwith x (Mbps)", "Reference consum anch of banding", "auto-cost reference-bandwith x (Mbps)", "bandwith referral cost x (Mbps)", "auto-bandwith cost reference x (Mbps)"], "correct": [2], "multi": false, "explain": "En configuración OSPF: 'auto-cost reference-bandwidth <Mbps>' fija el ancho de banda de referencia."}, {"q": "Una interfaz de router, de manera específica, ¿cuántas ACL puede tener en total?", "opts": ["8", "4", "2", "Va a ser par sí o sí", "1"], "correct": [1], "multi": false, "explain": "Máximo 4 por interfaz: una in y una out por protocolo (IPv4 e IPv6)."}, {"q": "¿Cuáles son los cuatro elementos de las comunicaciones seguras?", "opts": ["Securización", "Autenticación de Origen", "Autenticación de Destino", "Confidencialidad de los datos", "Usuarios personalizados", "No repudio de los datos (Data Non-Repudiation)", "Entorno no seguro", "Integridad de los datos"], "correct": [1, 3, 5, 7], "multi": true, "multiCount": 4, "explain": "Los 4 elementos: autenticación de origen, confidencialidad, no repudio e integridad de los datos."}, {"q": "¿Cuál es la norma que rige el planteamiento de las ACL extendidas?", "opts": ["Se basan en destino y se aplican lo más cerca del origen", "Si encuentras la gema del destino en el momento de su origen, eres tan friki como el instructor", "Se basan en origen y se aplican lo más cerca del origen", "Se basan en origen y destino, aplicándose lo más cerca del origen", "Se basan en origen y destino, aplicándose lo más cerca del destino"], "correct": [3], "multi": false, "explain": "ACL extendidas: filtran por origen y destino y se aplican lo más cerca del origen."}, {"q": "La palabra clave 'any', cuando hablamos de ACL, ¿cuál es el direccionamiento IP que reemplaza?", "opts": ["Cualquiera", "Ip 0.0.0.0 wildcard 0.0.0.0", "Ip 255.255.255.255 wildcard 0.0.0.0", "Ip 0.0.0.0 wildcard 255.255.255.255"], "correct": [3], "multi": false, "explain": "'any' equivale a '0.0.0.0 255.255.255.255' (coincide con cualquier dirección)."}, {"q": "¿Qué tipo de malware cifra los archivos de la PC para que el usuario no pueda acceder a ellos y luego exige un rescate por la clave de descifrado?", "opts": ["Spyware", "Ransomware", "Virus", "Caballo de troya", "Gusano"], "correct": [1], "multi": false, "explain": "Ransomware: cifra los archivos y exige un rescate por la clave de descifrado."}, {"q": "¿Cuál es la principal diferencia de los ataques de Spoofing (suplantación) 'blind' (a ciegas) o 'non-blind' (con visibilidad)?", "opts": ["\"non-blind\" no puede ver el tráfico", "\"blind\" puede ver el tráfico", "\"blind\" no puede ver el tráfico", "\"non-blind\" puede ver el tráfico"], "correct": [2], "multi": false, "explain": "En 'blind' (a ciegas) el atacante NO puede ver el tráfico de respuesta."}, {"q": "Según la explicación dada durante las clases, ¿qué significa escalabilidad?", "opts": ["Tener configurada una red y/o dispositivos de manera que, si ampliamos más hosts, no precisa de configuración adicional", "Que todo crezca sin dificultades", "No se ha dado en clase, estoy seguro de ello", "Tener ganas de hacer un 8k con ayuda de dos serpas"], "correct": [0], "multi": false, "explain": "Escalabilidad: la red/dispositivos están configurados de forma que al añadir más hosts no hace falta configuración adicional."}, {"q": "¿Qué tipo de protocolo es OSPF? (segunda versión)", "opts": ["Protocolo de routing sin vector distancia", "Protocolo de routing sin estado de enlace", "Protocolo de routing vector distancia", "Protocolo de routing vector ruta"], "correct": [0], "multi": false, "explain": "OSPF NO es vector distancia (es de estado de enlace); por eso 'sin vector distancia' es lo correcto."}, {"q": "Los routers que ejecutan OSPF intercambian mensajes por medio de cinco tipos de paquete. ¿Cuáles son?", "opts": ["Paquete de saludo y despedida", "Paquete de actualización", "Paquete de acuse de recibo de un enlace", "Paquete de solicitud de estado de enlace", "Paquete de saludo", "Paquete de descripción de la base de datos", "Paquete de actualización de estado de enlace", "Paquete de acuse de recibo de estado de enlace"], "correct": [3, 4, 5, 6, 7], "multi": true, "multiCount": 5, "explain": "Los 5 paquetes OSPF: Hello (saludo), DBD (descripción de BD), LSR (solicitud), LSU (actualización) y LSAck (acuse de recibo)."}, {"q": "El envío de mensajes innecesarios en una LAN afecta la red de tres maneras (se soluciona con 'passive-interface'). ¿Cuáles son los tres problemas de no usar este comando?", "opts": ["Menor riesgo de seguridad", "Uso ineficaz del ancho de banda", "Uso ineficaz de los recursos", "Uso eficaz de los recursos", "Mayor riesgo de seguridad"], "correct": [1, 2, 4], "multi": true, "multiCount": 3, "explain": "Sin 'passive-interface': uso ineficaz del ancho de banda, uso ineficaz de recursos y mayor riesgo de seguridad."}, {"q": "¿Cuál es la ACE que, de manera implícita, existe en todas las ACL extendidas?", "opts": ["Deny any", "Permit any", "End", "Deny any any"], "correct": [3], "multi": false, "explain": "Toda ACL extendida termina con un 'deny any any' (deny ip any any) implícito."}, {"q": "¿Cuáles son las cuatro técnicas principales utilizadas en los ataques de ingeniería social?", "opts": ["Phishing", "Desviaciones de puertos", "Pretesting", "Spam", "Baiting"], "correct": [0, 2, 3, 4], "multi": true, "multiCount": 4, "explain": "Ingeniería social: phishing, pretexting (pretesting), spam y baiting. La desviación de puertos es un ataque de acceso."}, {"q": "¿Cuáles son las tres tareas realizadas por los routers que requieren el uso de ACL para identificar el tráfico?", "opts": ["Limitan el tráfico de la red para aumentar su rendimiento", "Proporcionan control de flujo de tráfico", "Proporcionar prioridad de datagramas de capa 2", "Filtran el tráfico según tipo de tráfico", "Filtran a las redes para denegarles el acceso a los servicios de red"], "correct": [0, 1, 3], "multi": true, "multiCount": 3, "explain": "Tareas de ACL: limitar el tráfico (rendimiento), control del flujo y filtrar por tipo de tráfico."}, {"q": "¿Cuál es el proceso por el cual el tráfico atraviesa una interfaz con una ACL y el router compara la información del paquete con cada ACE en orden secuencial?", "opts": ["Filtrado de sentencias", "Filtrado de dispositivos", "Filtrado de paquetes", "Filtrado de MAC"], "correct": [2], "multi": false, "explain": "Filtrado de paquetes: el router compara el paquete con cada ACE en orden secuencial."}, {"q": "Los routers Cisco designan el router ID según tres criterios por preferencia. ¿Cuáles son?", "opts": ["El router elige la dirección IPv4 activa más alta de cualquiera de sus interfaces físicas", "El router elige la dirección IPv4 más alta de cualquiera de las interfaces loopback configuradas", "El router elige la dirección activa más alta de cualquiera de sus interfaces", "El ID del router se configura explícitamente con el comando router-id a.b.c.d (modo de configuración de router)", "El router elige la dirección IPv4 activa más baja de cualquiera de sus interfaces físicas"], "correct": [0, 1, 3], "multi": true, "multiCount": 3, "explain": "Router ID: 1) router-id explícito, 2) IPv4 más alta de loopback, 3) IPv4 activa más alta de interfaz física."}, {"q": "Con DLP (Data Loss Prevention / pérdida de datos), ¿qué cuatro consecuencias podemos tener?", "opts": ["Pérdida de clientes", "Pérdida de la ventaja competitiva", "Pérdida de materiales", "Daño de la marca / pérdida de la reputación", "Aumento de clientes", "Costo y esfuerzo significativos para notificar a las partes afectadas y recuperarse de la transgresión", "Acciones ilegales que generen multas y sanciones penales"], "correct": [0, 1, 3, 5], "multi": true, "multiCount": 4, "explain": "Consecuencias de DLP: pérdida de clientes, pérdida de ventaja competitiva, daño de marca/reputación y coste/esfuerzo de notificación y recuperación."}, {"q": "¿Cuáles son tres diferencias entre OSPF de área única y OSPF multiárea?", "opts": ["Multiárea es para redes pequeñas", "El tráfico LSA de área única inunda todo el sistema", "El tráfico LSA de área única se contiene dentro del área de origen", "Los cálculos SPF de área (opción incompleta)", "Multiárea es para redes grandes", "Los cálculos SPF de área única son frecuentes y pesados: cualquier cambio obliga a recalcular a toda el área"], "correct": [1, 4, 5], "multi": true, "multiCount": 3, "explain": "Área única: los LSA inundan todo el sistema y los cálculos SPF son frecuentes y pesados; la multiárea es para redes grandes."}, {"q": "Se decide usar DHCP para asignar direcciones IP automáticamente. ¿Qué beneficio proporciona esta decisión al administrador de red?", "opts": ["Garantiza que todos los dispositivos usan direcciones IP públicas", "Reduce el trabajo manual al no tener que configurar cada dispositivo uno por uno", "Evita completamente los conflictos de direcciones, incluso si se configura muy mal", "Permite que los dispositivos se conecten a internet sin necesidad de un router"], "correct": [1], "multi": false, "explain": "DHCP reduce el trabajo manual: no hay que configurar cada dispositivo uno a uno."}, {"q": "¿Cuál es el comando para verificar que el router haya formado una adyacencia con los routers vecinos?", "opts": ["Show ip route", "Show ip ospf interface", "Show ip ospf neighbor", "Show ip protocols", "Show ip ospf"], "correct": [2], "multi": false, "explain": "'show ip ospf neighbor' verifica las adyacencias con los routers vecinos."}, {"q": "En una red con varias VLANs, ¿qué dispositivo o función se necesita para permitir que las VLANs se comuniquen entre sí?", "opts": ["Un punto de acceso inalámbrico configurado como modo puente simple", "Un router o un switch multicapa que realice enrutamiento entre VLANs", "Un DHCP en cada VLAN", "Un repetidor que amplifique la señal de cada puerto"], "correct": [1], "multi": false, "explain": "Para la comunicación entre VLANs se necesita un router o un switch multicapa que haga enrutamiento entre VLANs."}, {"q": "¿Cuáles son los tres tipos de ataques habituales en las redes?", "opts": ["Ataques DDOS", "Ataque Ransomware", "Ataques de DOS", "Ataques de Reconocimiento", "Ataques de acceso"], "correct": [2, 3, 4], "multi": true, "multiCount": 3, "explain": "Los tres tipos de ataques de red: DoS, reconocimiento y acceso."}, {"q": "¿Cuál es la ACE que, de manera implícita, existe en todas las ACL estándar?", "opts": ["Permit any", "Deny any any", "End", "Deny any"], "correct": [3], "multi": false, "explain": "Toda ACL estándar termina con un 'deny any' implícito."}, {"q": "¿Cuál es el comando que se utiliza en el protocolo NAT DINÁMICO?", "opts": ["Ip nat inside source list x interface interfaz overload", "Ip nat inside source list x pool nombre overload", "Ip nat pool nombre a.b.c.d a.b.c.d netmask a.b.c.d", "Ip nat inside source static a.b.c.d"], "correct": [2], "multi": false, "explain": "NAT dinámico usa un pool: 'ip nat pool <nombre> <inicio> <fin> netmask <máscara>' (sin overload)."}, {"q": "¿Quién es el encargado de recopilar toda la información de todos los routers del dominio OSPF?", "opts": ["SDR", "BDR", "DR", "Drother", "BR"], "correct": [2], "multi": false, "explain": "El DR (Designated Router) recopila la información de todos los routers del dominio OSPF."}, {"q": "El valor 'process-id' representa un número entre x y xxxxx y lo selecciona el administrador de la red. ¿Cuál es este valor?", "opts": ["1 - 65535", "1 - 65565", "1 - 63535", "0 - 65535"], "correct": [0], "multi": false, "explain": "El process-id de OSPF va de 1 a 65535 (localmente significativo). [Las opciones del PDF traían una errata; lo correcto es 1-65535.]"}, {"q": "En una red doméstica, el router del proveedor suele realizar NAT. ¿Cuál es el objetivo principal de NAT en este entorno?", "opts": ["Garantizar que solo se use el protocolo IPv6 en la red", "Permitir que varios dispositivos internos compartan una única dirección IP pública", "Aumentar la velocidad de transmisión de datos dentro de la red local", "Eliminar la necesidad de usar direcciones privadas en los dispositivos"], "correct": [1], "multi": false, "explain": "El objetivo de NAT en el hogar: que varios dispositivos internos compartan una única IP pública."}, {"q": "¿Cuáles son los principales daños que un virus puede ocasionar? (marque 3)", "opts": ["Modificar / dañar, eliminar archivos o borrar discos duros completos", "Acceder a cuentas de correo", "Capturar y enviar información confidencial de los atacantes", "Capturar y enviar información confidencial a los atacantes", "Permanece inactivo hasta que el atacante lo requiera"], "correct": [0, 3, 4], "multi": true, "multiCount": 3, "explain": "Daños de un virus: modificar/eliminar archivos, capturar y enviar info a los atacantes y permanecer inactivo hasta ser requerido."}, {"q": "¿Cuál es el comando que se utiliza en el protocolo PAT con una IPv4?", "opts": ["Ip nat pool nombre a.b.c.d a.b.c.d netmask a.b.c.d", "Ip nat inside source list x pool nombre overload", "Ip nat inside source list x interface interfaz overload", "Ip nat inside source static a.b.c.d a.b.c.d"], "correct": [2], "multi": false, "explain": "PAT con una IPv4 (interfaz): 'ip nat inside source list <acl> interface <int> overload'."}, {"q": "¿Cuál es el comando que se utiliza en el protocolo PAT con un pool?", "opts": ["Ip nat pool nombre a.b.c.d a.b.c.d netmask a.b.c.d", "Ip nat inside source list x pool nombre overload", "Ip nat inside source static a.b.c.d a.b.c.d", "Ip nat inside source list x interface interfaz overload"], "correct": [1], "multi": false, "explain": "PAT con un pool: 'ip nat inside source list <acl> pool <nombre> overload'."}, {"q": "¿Cuál es el comando que se ejecuta en la configuración del router OSPF para establecer un ancho de banda de 1 Gbps?", "opts": ["Auto-cost reference-bandwith 1000", "Auto-cost reference bandwith 10000", "Reference constratum anch of banding", "Bandwith referral cost 1000", "Auto-bandwith cost-reference 1000"], "correct": [0], "multi": false, "explain": "1 Gbps = 1000 Mbps: 'auto-cost reference-bandwidth 1000'."}, {"q": "¿Qué tipo de paquetes utiliza OSPF para reenviar sus actualizaciones?", "opts": ["LSU", "LSAck", "NDB", "HELLO", "LSA"], "correct": [0], "multi": false, "explain": "OSPF reenvía sus actualizaciones con paquetes LSU (Link-State Update)."}, {"q": "En una red pequeña de una empresa, ¿para qué se suele utilizar el routing estático en el router de borde?", "opts": ["Para que los switches puedan crear VLANs dinámicas sin configurar nada", "Para definir manualmente rutas fijas hacia redes externas, como internet", "Para evitar que el router envíe tráfico entre distintas interfaces", "Para que el router se configure automáticamente sin intervención del administrador"], "correct": [1], "multi": false, "explain": "El routing estático en el router de borde define manualmente rutas fijas hacia redes externas (internet)."}, {"q": "¿Cuál es el protocolo utilizado por los agentes de amenaza para los ataques de reconocimiento y análisis?", "opts": ["ICMP", "LLDP", "CDP", "OSPF"], "correct": [0], "multi": false, "explain": "Los ataques de reconocimiento/análisis usan ICMP (por ejemplo, barridos de ping)."}];
+let answered = {};
+let multiSelections = {};
+function render() {
+  const container = document.getElementById('quizContainer');
+  let html = '';
+  questions.forEach(function(q, i) {
+    var num = i + 1;
+    var isMulti = q.multi;
+    var typeLabel = isMulti ? 'Selecciona ' + q.multiCount : 'Selecciona 1';
+    html += '<div class="question-card" id="card-' + i + '">';
+    html += '<div class="question-number">Pregunta ' + num + ' <span class="question-type">' + typeLabel + '</span></div>';
+    html += '<div class="question-text">' + q.q + '</div>';
+    html += '<div class="options" id="opts-' + i + '">';
+    q.opts.forEach(function(opt, j) {
+      var circleClass = isMulti ? 'check-box' : 'radio-circle';
+      var dotClass = isMulti ? 'check-mark' : 'radio-dot';
+      var dotContent = isMulti ? '&#10003;' : '';
+      html += '<div class="option" id="opt-' + i + '-' + j + '" onclick="selectOption(' + i + ',' + j + ')">';
+      html += '<div class="' + circleClass + '"><div class="' + dotClass + '">' + dotContent + '</div></div>';
+      html += '<span>' + opt + '</span></div>';
+    });
+    html += '</div>';
+    if (isMulti) { html += '<button class="confirm-btn" id="confirm-' + i + '" onclick="confirmMulti(' + i + ')">Confirmar respuesta</button>'; }
+    html += '<div class="feedback" id="fb-' + i + '"><div class="feedback-label" id="fb-label-' + i + '"></div><div class="feedback-text" id="fb-text-' + i + '"></div></div>';
+    html += '</div>';
+  });
+  html += '<div class="results-section" id="results"><div class="results-title">Resultado del test</div><div class="results-score-big" id="scoreValue"></div><div class="results-fraction" id="scoreFraction"></div><div class="results-label" id="scoreLabel"></div><div class="results-detail" id="scoreDetail"></div><button class="reset-btn" onclick="showModal()">&#8635; Repetir Test</button></div>';
+  container.innerHTML = html;
+}
+function selectOption(qi, oi) {
+  if (answered[qi]) return;
+  var q = questions[qi];
+  if (q.multi) {
+    if (!multiSelections[qi]) multiSelections[qi] = new Set();
+    var sel = multiSelections[qi];
+    if (sel.has(oi)) sel.delete(oi); else sel.add(oi);
+    q.opts.forEach(function(_, j) { var el = document.getElementById('opt-' + qi + '-' + j); if (sel.has(j)) el.classList.add('selected'); else el.classList.remove('selected'); });
+    var btn = document.getElementById('confirm-' + qi);
+    if (sel.size > 0) btn.classList.add('show'); else btn.classList.remove('show');
+  } else {
+    q.opts.forEach(function(_, j) { document.getElementById('opt-' + qi + '-' + j).classList.remove('selected'); });
+    document.getElementById('opt-' + qi + '-' + oi).classList.add('selected');
+    checkAnswer(qi, [oi]);
+  }
+}
+function confirmMulti(qi) {
+  if (answered[qi]) return;
+  var sel = Array.from(multiSelections[qi] || []);
+  if (sel.length === 0) return;
+  checkAnswer(qi, sel);
+  document.getElementById('confirm-' + qi).style.display = 'none';
+}
+function checkAnswer(qi, selected) {
+  answered[qi] = true;
+  var q = questions[qi];
+  var correct = q.correct;
+  var isCorrect = selected.length === correct.length && selected.every(function(s) { return correct.indexOf(s) !== -1; });
+  q.opts.forEach(function(_, j) {
+    var el = document.getElementById('opt-' + qi + '-' + j);
+    el.classList.add('disabled'); el.classList.remove('selected');
+    if (correct.indexOf(j) !== -1) { el.classList.add('option-correct'); }
+    else if (selected.indexOf(j) !== -1) { el.classList.add('option-incorrect'); }
+  });
+  var card = document.getElementById('card-' + qi);
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-incorrect');
+  var fb = document.getElementById('fb-' + qi);
+  fb.classList.add('show'); fb.classList.add(isCorrect ? 'correct' : 'incorrect');
+  document.getElementById('fb-label-' + qi).innerHTML = isCorrect ? '&#10003; &iexcl;Correcto!' : '&#10007; &iexcl;Incorrecto!';
+  document.getElementById('fb-text-' + qi).textContent = q.explain;
+  updateProgress();
+}
+function updateProgress() {
+  var total = questions.length;
+  var done = Object.keys(answered).length;
+  document.getElementById('progressBar').style.width = (done/total*100) + '%';
+  document.getElementById('progressText').textContent = done + ' / ' + total + ' respondidas';
+  if (done === total) setTimeout(showResults, 400);
+}
+function showResults() {
+  var total = questions.length, correctCount = 0;
+  questions.forEach(function(q, i) { if (document.getElementById('card-' + i).classList.contains('answered-correct')) correctCount++; });
+  var pct = Math.round((correctCount / total) * 100);
+  var pass = pct >= 70;
+  var results = document.getElementById('results'); results.classList.add('show');
+  var scoreEl = document.getElementById('scoreValue'); scoreEl.textContent = pct + '%'; scoreEl.className = 'results-score-big ' + (pass ? 'pass' : 'fail');
+  document.getElementById('scoreFraction').textContent = correctCount + ' / ' + total + ' correctas';
+  var labelEl = document.getElementById('scoreLabel'); labelEl.textContent = pass ? 'APROBADO' : 'SUSPENSO'; labelEl.className = 'results-label ' + (pass ? 'pass' : 'fail');
+  document.getElementById('scoreDetail').textContent = pass ? 'Buen trabajo. Superas el minimo del 70%.' : 'Necesitas un 70% para aprobar. Sigue practicando.';
+  setTimeout(function() { results.scrollIntoView({ behavior: 'smooth' }); }, 300);
+}
+function showModal() { document.getElementById('modalOverlay').classList.add('show'); }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
+function doReset() { closeModal(); answered = {}; multiSelections = {}; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+render();
+</script>
+</body>
+</html>
